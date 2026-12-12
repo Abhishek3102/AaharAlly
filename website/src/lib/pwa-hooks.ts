@@ -1,13 +1,17 @@
+"use client";
+
 import { useEffect, useState, useRef } from "react";
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<{ outcome: "accepted" | "dismissed" | "installed" }>;
+}
 
 export function useBeforeInstallPrompt() {
   const [setInstallTrigger, setSetInstallTrigger] = useState<(() => void) | null>(null);
   const [pending, setPending] = useState<boolean>(false);
-  const promptEventRef = useRef<Event | null>(null);
+  const promptEventRef = useRef<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
-    let handler: EventListener;
-
     const beforeInstallPromptHandler = (e: Event) => {
       e.preventDefault();
       promptEventRef.current = e as BeforeInstallPromptEvent;
@@ -17,7 +21,7 @@ export function useBeforeInstallPrompt() {
           return promptEventRef.current
             .prompt()
             .then((choiceResult) => {
-              if (choiceResult.outcome === 'installed') {
+              if (choiceResult?.outcome === 'installed' || choiceResult?.outcome === 'accepted') {
                 console.log('PWA installed');
                 setPending(false);
               } else {
@@ -36,7 +40,7 @@ export function useBeforeInstallPrompt() {
 
     // Listen for the beforeinstallprompt event
     if (typeof window !== 'undefined') {
-      handler = window.addEventListener('beforeinstallprompt', beforeInstallPromptHandler);
+      window.addEventListener('beforeinstallprompt', beforeInstallPromptHandler);
 
       // Cleanup on unmount
       return () => {
