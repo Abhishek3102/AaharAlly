@@ -49,6 +49,16 @@ export default function RootLayout({
           </main>
           <Toaster />
           <FooterBar cartItems={0} notifications={0} />
+          {/* PWA Install Button */}
+          <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50">
+            <button
+              onClick={() => window.dispatchEvent(new Event('beforeinstallprompt'))}
+              className="bg-black text-white px-6 py-3 rounded-full text-sm font-medium shadow-lg hover:bg-gray-800 transition-colors"
+              aria-label="Install AaharAlly as PWA"
+            >
+              Install App
+            </button>
+          </div>
         </ClerkProvider>
       </body>
     </html>
