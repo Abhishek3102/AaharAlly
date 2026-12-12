@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withPWA } from "next-pwa";
 
 const nextConfig: NextConfig = {
   images: {
@@ -51,4 +52,23 @@ const nextConfig: NextConfig = {
   reactStrictMode: false,
 };
 
-export default nextConfig;
+// PWA configuration
+const pwaConfig = withPWA({
+  dest: "public",
+  register: true,
+  skipWaiting: true,
+  disable: process.env.NODE_ENV === "development",
+  manifest: {
+    name: "AaharAlly",
+    short_name: "AaharAlly",
+    description: "Food Delivery App",
+    start_url: "/",
+    display: "standalone",
+    orientation: "portrait",
+    background_color: "#ffffff",
+    theme_color: "#000000",
+    icons: "icons",
+  },
+});
+
+export default pwaConfig(nextConfig);
